@@ -78,6 +78,9 @@ com.example.taskmanagement
 ```
 
 依存の向きは `presentation → application → domain ← infrastructure`。
+presentation は DTO への変換のために domain も参照できる。他のモジュールは application 層を通して使う。
+
+これらのルールは `ArchitectureTest` (ArchUnit) が検査し、違反があると `./gradlew test` と `./gradlew build` が失敗する。
 
 ## API の追加・変更
 
