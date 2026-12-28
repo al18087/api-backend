@@ -1,0 +1,27 @@
+# ローカル開発用の PostgreSQL。既定値は .env で上書きできる (README 参照)
+name: task-management
+
+services:
+  db:
+    image: postgres:18
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    environment:
+      # 管理者 (postgres)。アプリは下の DB_USER で接続する
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      DB_NAME: ${DB_NAME:-task_management}
+      DB_USER: ${DB_USER:-task_app}
+      DB_PASSWORD: ${DB_PASSWORD:-task_app}
+    volumes:
+      - db-data:/var/lib/postgresql
+      # 初回起動時 (ボリュームが空のとき) だけ実行される
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # 初期化中の一時サーバーは TCP を受け付けないため、-h で初期化完了まで待つ
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$DB_USER\" -d \"$$DB_NAME\""]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  db-data:

@@ -1,0 +1,19 @@
+package com.example.taskmanagement.common.presentation;
+
+import com.example.taskmanagement.api.model.ErrorResponse;
+import com.example.taskmanagement.common.domain.ResourceNotFoundException;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+/** 例外を OpenAPI で定義した ErrorResponse に変換する。 */
+@RestControllerAdvice
+class ApiExceptionHandler {
+
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    ErrorResponse handle(ResourceNotFoundException e) {
+        return new ErrorResponse(e.getCode(), e.getMessage());
+    }
+}

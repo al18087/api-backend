@@ -1,0 +1,22 @@
+package com.example.taskmanagement.users.application;
+
+import com.example.taskmanagement.users.domain.User;
+import com.example.taskmanagement.users.domain.UserNotFoundException;
+import com.example.taskmanagement.users.domain.UserRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class UserService {
+
+    private final UserRepository userRepository;
+
+    public UserService(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public User getUser(long id) {
+        return userRepository.findById(id).orElseThrow(() -> new UserNotFoundException(id));
+    }
+}

@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "API をデバッグ起動",
+      "request": "launch",
+      "mainClass": "com.example.taskmanagement.TaskManagementApplication",
+      "projectName": "api-backend",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "type": "java",
+      "name": "起動中の API に接続 (gradlew bootRun --debug-jvm)",
+      "request": "attach",
+      "hostName": "localhost",
+      "port": 5005,
+      "projectName": "api-backend"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: api-backend
+  config:
+    # compose.yaml と同じ .env を読む (なければ既定値を使う)
+    import: "optional:file:.env[.properties]"
+  datasource:
+    # 既定値はローカル開発用。それ以外の環境では環境変数で指定する
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:task_management}
+    username: ${DB_USER:task_app}
+    password: ${DB_PASSWORD:task_app}
+  jackson:
+    # openapi.yaml の任意項目は nullable ではないため、値がなければ項目ごと省略する
+    default-property-inclusion: non_null

@@ -1,0 +1,13 @@
+.gradle/
+build/
+bin/
+
+# ローカル環境ごとの設定
+.env
+
+# IDE
+.idea/
+*.iml
+.classpath
+.project
+.settings/

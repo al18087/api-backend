@@ -1,0 +1,6 @@
+# コンテナ内や Linux / macOS で実行するファイルは、Windows でも LF で取得する
+*.sh text eol=lf
+gradlew text eol=lf
+*.sql text eol=lf
+*.bat text eol=crlf
+*.jar binary
