@@ -1,8 +1,10 @@
 package com.example.taskmanagement.users.presentation;
 
 import com.example.taskmanagement.api.UsersApi;
-import com.example.taskmanagement.api.model.User;
+import com.example.taskmanagement.api.model.UserDto;
 import com.example.taskmanagement.users.application.UserService;
+import com.example.taskmanagement.users.domain.User;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -17,11 +19,11 @@ class UserController implements UsersApi {
     }
 
     @Override
-    public ResponseEntity<User> getUser(Long userId) {
+    public ResponseEntity<UserDto> getUser(Long userId) {
         return ResponseEntity.ok(toResponse(userService.getUser(userId)));
     }
 
-    private static User toResponse(com.example.taskmanagement.users.domain.User user) {
-        return new User(user.id(), user.name(), user.email(), user.createdAt(), user.updatedAt());
+    private static UserDto toResponse(User user) {
+        return new UserDto(user.id(), user.name(), user.email(), user.createdAt(), user.updatedAt());
     }
 }

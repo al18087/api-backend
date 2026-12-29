@@ -63,6 +63,8 @@ openApiGenerate {
         "generateJsonIncludeAnnotations" to "false",
         "generateJsonSetterNullsAnnotations" to "false",
     )
+    // DTO のクラス名の末尾に Dto を付ける (User → UserDto)
+    modelNameSuffix = "Dto"
 }
 
 tasks.openApiGenerate {
