@@ -15,6 +15,11 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
+    @Transactional
+    public User createUser(final String name, final String email) {
+        return userRepository.create(name, email);
+    }
+
     @Transactional(readOnly = true)
     public User getUser(long id) {
         return userRepository.findById(id).orElseThrow(() -> new UserNotFoundException(id));

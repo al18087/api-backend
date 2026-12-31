@@ -1,9 +1,15 @@
 package com.example.taskmanagement.users.infrastructure;
 
+import com.example.taskmanagement.users.domain.EmailAlreadyUsedException;
 import com.example.taskmanagement.users.domain.User;
 import com.example.taskmanagement.users.domain.UserRepository;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.util.Optional;
+
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -17,15 +23,35 @@ class JdbcUserRepository implements UserRepository {
     }
 
     @Override
+    public User create(final String name, final String email) {
+        try {
+            return jdbcClient.sql("""
+                    INSERT INTO users (name, email) VALUES (:name, :email)
+                    RETURNING id, name, email, created_at, updated_at
+                    """)
+                    .param("name", name)
+                    .param("email", email)
+                    .query(JdbcUserRepository::toUser)
+                    .single();
+        } catch (final DuplicateKeyException e) {
+            throw new EmailAlreadyUsedException(email);
+        }
+    }
+
+    @Override
     public Optional<User> findById(long id) {
         return jdbcClient.sql("SELECT id, name, email, created_at, updated_at FROM users WHERE id = :id")
                 .param("id", id)
-                .query((rs, rowNum) -> new User(
-                        rs.getLong("id"),
-                        rs.getString("name"),
-                        rs.getString("email"),
-                        rs.getObject("created_at", OffsetDateTime.class),
-                        rs.getObject("updated_at", OffsetDateTime.class)))
+                .query(JdbcUserRepository::toUser)
                 .optional();
+    }
+
+    private static User toUser(final ResultSet rs, final int rowNum) throws SQLException {
+        return new User(
+                rs.getLong("id"),
+                rs.getString("name"),
+                rs.getString("email"),
+                rs.getObject("created_at", OffsetDateTime.class),
+                rs.getObject("updated_at", OffsetDateTime.class));
     }
 }
