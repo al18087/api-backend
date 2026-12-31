@@ -24,7 +24,7 @@ class UserController implements UsersApi {
     @Override
     public ResponseEntity<UserDto> createUser(final CreateUserRequestDto createUserRequestDto) {
         final User user = userService.createUser(createUserRequestDto.getName(), createUserRequestDto.getEmail());
-        return ResponseEntity.created(URI.create("/users")).body(toResponse(user));
+        return ResponseEntity.created(URI.create("/users/" + user.id())).body(toResponse(user));
     }
 
     @Override
