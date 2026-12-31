@@ -24,4 +24,9 @@ public class UserService {
     public User getUser(long id) {
         return userRepository.findById(id).orElseThrow(() -> new UserNotFoundException(id));
     }
+
+    @Transactional
+    public User updateUser(final long id, final String name, final String email) {
+        return userRepository.update(id, name, email).orElseThrow(() -> new UserNotFoundException(id));
+    }
 }

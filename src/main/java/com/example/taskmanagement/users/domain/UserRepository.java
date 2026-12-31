@@ -15,4 +15,14 @@ public interface UserRepository {
     User create(final String name, final String email);
 
     Optional<User> findById(long id);
+
+    /**
+     * ユーザーを更新する
+     * 
+     * @param id ユーザーID
+     * @param name ユーザー名
+     * @param email メールアドレス
+     * @return 更新されたユーザー
+     */
+    Optional<User> update(final long id, final String name, final String email);
 }

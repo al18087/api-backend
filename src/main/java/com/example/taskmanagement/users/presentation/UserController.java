@@ -2,6 +2,7 @@ package com.example.taskmanagement.users.presentation;
 
 import com.example.taskmanagement.api.UsersApi;
 import com.example.taskmanagement.api.model.CreateUserRequestDto;
+import com.example.taskmanagement.api.model.UpdateUserRequestDto;
 import com.example.taskmanagement.api.model.UserDto;
 import com.example.taskmanagement.users.application.UserService;
 import com.example.taskmanagement.users.domain.User;
@@ -30,6 +31,11 @@ class UserController implements UsersApi {
     @Override
     public ResponseEntity<UserDto> getUser(Long userId) {
         return ResponseEntity.ok(toResponse(userService.getUser(userId)));
+    }
+
+    @Override
+    public ResponseEntity<UserDto> updateUser(final Long userId, final UpdateUserRequestDto updateUserRequestDto) {
+        return ResponseEntity.ok(toResponse(userService.updateUser(userId, updateUserRequestDto.getName(), updateUserRequestDto.getEmail())));
     }
 
     private static UserDto toResponse(User user) {

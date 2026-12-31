@@ -6,7 +6,7 @@ public class EmailAlreadyUsedException extends ConflictException {
 
     private static final String CODE = "EMAIL_ALREADY_USED";
 
-    public EmailAlreadyUsedException(final String email) {
-        super(CODE, String.format("Email '%s' is already used.", email));
+    public EmailAlreadyUsedException() {
+        super(CODE, "このメールアドレスは既に使用されています");
     } 
 }

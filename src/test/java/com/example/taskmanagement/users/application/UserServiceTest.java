@@ -37,4 +37,17 @@ class UserServiceTest {
         when(userRepository.findById(99)).thenReturn(Optional.empty());
         assertThatThrownBy(() -> service.getUser(99)).isInstanceOf(UserNotFoundException.class);
     }
+
+    @Test
+    void ユーザーを更新できる() {
+        when(userRepository.update(1, "Taro", "taro@example.com")).thenReturn(Optional.of(TARO));
+        assertThat(service.updateUser(1, "Taro", "taro@example.com")).isEqualTo(TARO);
+    }
+
+    @Test
+    void 存在しないユーザーを更新すると例外になる() {
+        when(userRepository.update(99, "Taro", "taro@example.com")).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> service.updateUser(99, "Taro", "taro@example.com"))
+                .isInstanceOf(UserNotFoundException.class);
+    }
 }

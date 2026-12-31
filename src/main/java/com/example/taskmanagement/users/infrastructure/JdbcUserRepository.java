@@ -34,7 +34,7 @@ class JdbcUserRepository implements UserRepository {
                     .query(JdbcUserRepository::toUser)
                     .single();
         } catch (final DuplicateKeyException e) {
-            throw new EmailAlreadyUsedException(email);
+            throw new EmailAlreadyUsedException();
         }
     }
 
@@ -44,6 +44,24 @@ class JdbcUserRepository implements UserRepository {
                 .param("id", id)
                 .query(JdbcUserRepository::toUser)
                 .optional();
+    }
+
+    @Override
+    public Optional<User> update(final long id, final String name, final String email) {
+        try {
+            return jdbcClient.sql("""
+                    UPDATE users SET name = :name, email = :email, updated_at = now()
+                    WHERE id = :id
+                    RETURNING id, name, email, created_at, updated_at
+                    """)
+                    .param("name", name)
+                    .param("email", email)
+                    .param("id", id)
+                    .query(JdbcUserRepository::toUser)
+                    .optional();
+        } catch (final DuplicateKeyException e) {
+            throw new EmailAlreadyUsedException();
+        }
     }
 
     private static User toUser(final ResultSet rs, final int rowNum) throws SQLException {
