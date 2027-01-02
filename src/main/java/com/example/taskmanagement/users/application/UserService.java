@@ -1,5 +1,6 @@
 package com.example.taskmanagement.users.application;
 
+import com.example.taskmanagement.common.domain.Page;
 import com.example.taskmanagement.users.domain.User;
 import com.example.taskmanagement.users.domain.UserNotFoundException;
 import com.example.taskmanagement.users.domain.UserRepository;
@@ -28,5 +29,10 @@ public class UserService {
     @Transactional
     public User updateUser(final long id, final String name, final String email) {
         return userRepository.update(id, name, email).orElseThrow(() -> new UserNotFoundException(id));
+    }
+
+    @Transactional(readOnly = true)
+    public Page<User> listUsers(final int page, final int size) {
+        return new Page<>(userRepository.listUsers(page, size), page, size, userRepository.count());
     }
 }

@@ -7,6 +7,7 @@ import com.example.taskmanagement.users.domain.UserRepository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.dao.DuplicateKeyException;
@@ -62,6 +63,28 @@ class JdbcUserRepository implements UserRepository {
         } catch (final DuplicateKeyException e) {
             throw new EmailAlreadyUsedException();
         }
+    }
+
+    @Override
+    public List<User> listUsers(final int page, final int size) {
+        final long offset = (long) page * size;
+        return jdbcClient.sql("""
+                SELECT id, name, email, created_at, updated_at
+                FROM users
+                ORDER BY id
+                LIMIT :size OFFSET :offset
+                """)
+                .param("size", size)
+                .param("offset", offset)
+                .query(JdbcUserRepository::toUser)
+                .list();
+    }
+
+    @Override
+    public long count() {
+        return jdbcClient.sql("SELECT COUNT(*) FROM users")
+                .query(Long.class)
+                .single();
     }
 
     private static User toUser(final ResultSet rs, final int rowNum) throws SQLException {

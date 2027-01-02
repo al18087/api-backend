@@ -2,6 +2,7 @@ package com.example.taskmanagement.users.presentation;
 
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -9,11 +10,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.taskmanagement.common.domain.Page;
 import com.example.taskmanagement.users.application.UserService;
 import com.example.taskmanagement.users.domain.EmailAlreadyUsedException;
 import com.example.taskmanagement.users.domain.User;
 import com.example.taskmanagement.users.domain.UserNotFoundException;
 import java.time.OffsetDateTime;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -162,7 +165,46 @@ class UserControllerTest {
     }
 
     @Test
+    void 一覧とページング情報を返す() throws Exception {
+        var now = OffsetDateTime.parse("2026-01-01T00:00:00Z");
+        when(userService.listUsers(1, 10)).thenReturn(
+                new Page<>(List.of(new User(11, "Taro", "taro@example.com", now, now)), 1, 10, 11));
+
+        mockMvc.perform(get("/users").param("page", "1").param("size", "10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items.length()").value(1))
+                .andExpect(jsonPath("$.items[0].id").value(11))
+                .andExpect(jsonPath("$.pageInfo.page").value(1))
+                .andExpect(jsonPath("$.pageInfo.size").value(10))
+                .andExpect(jsonPath("$.pageInfo.totalElements").value(11))
+                .andExpect(jsonPath("$.pageInfo.totalPages").value(2));
+    }
+
+    @Test
+    void 一覧取得でページを指定しないと先頭ページを20件で取得する() throws Exception {
+        when(userService.listUsers(0, 20)).thenReturn(new Page<>(List.of(), 0, 20, 0));
+
+        mockMvc.perform(get("/users"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items").isEmpty())
+                .andExpect(jsonPath("$.pageInfo.page").value(0))
+                .andExpect(jsonPath("$.pageInfo.size").value(20))
+                .andExpect(jsonPath("$.pageInfo.totalPages").value(0));
+    }
+
+    @Test
+    void 一覧取得でページが負数だと400とパラメータ名を返す() throws Exception {
+        mockMvc.perform(get("/users").param("page", "-1"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.details.length()").value(1))
+                .andExpect(jsonPath("$.details[0].field").value("page"));
+
+        verifyNoInteractions(userService);
+    }
+
+    @Test
     void 未実装の操作は501を返す() throws Exception {
-        mockMvc.perform(get("/users")).andExpect(status().isNotImplemented());
+        mockMvc.perform(delete("/users/1")).andExpect(status().isNotImplemented());
     }
 }
